@@ -1,0 +1,37 @@
+NORTH EAST UNIVERSITY BANGLADESH (NEUB)
+DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING (CSE)
+Official Department Portal: https://neubcse.org/
+University Website: https://www.neub.edu.bd/
+======================================================================
+
+B.SC. (ENGG.) IN COMPUTER SCIENCE AND ENGINEERING — CURRICULUM SUMMARY
+(Editable Syllabus Outline — Verify full course credit & prerequisite
+tables with the Department of CSE Office before registration.)
+
+CORE KNOWLEDGE AREAS:
+1. Programming & Software Engineering
+   - Structured & Object-Oriented Programming
+   - Data Structures and Algorithms
+   - Software Engineering & Design Patterns
+   - Web & Mobile Application Development
+
+2. Systems, Hardware & Architecture
+   - Digital Logic Design & Computer Architecture
+   - Operating Systems & System Programming
+   - Computer Networks & Data Communication
+   - Microprocessors, Embedded Systems & Robotics (Arduino / Raspberry Pi)
+
+3. Mathematics & Theoretical Foundations
+   - Differential & Integral Calculus, Linear Algebra
+   - Discrete Mathematics & Numerical Methods
+   - Theory of Computation & Compiler Design
+
+4. Data, Intelligence & Research
+   - Database Management Systems
+   - Artificial Intelligence & Machine Learning
+   - Undergraduate Thesis / Capstone Engineering Project
+
+LABORATORY INFRASTRUCTURE:
+- Dedicated Core i5 / i7 Desktop Computing Laboratories
+- Hardware & Robotics Prototyping Lab
+- Campus-Wide High-Speed Wi-Fi & Digital Library Access

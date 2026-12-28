@@ -1,0 +1,6 @@
+{
+  "name": "North East University Bangladesh (NEUB) — Sylhet",
+  "description": "Official institutional portal redesign for North East University Bangladesh (NEUB), Telihaor, Sheikhghat, Sylhet. Education with Innovation since 2012.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
