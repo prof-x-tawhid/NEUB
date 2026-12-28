@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Send } from 'lucide-react';
+import { Check, Copy, Info, Mail, Send } from 'lucide-react';
 import { UNIVERSITY_INFO } from '../data/universityData';
 
 interface FormState {
@@ -28,7 +28,8 @@ const INITIAL_STATE: FormState = {
 export const ContactForm: React.FC = () => {
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitted, setSubmitted] = useState<FormState | null>(null);
+  const [preparedInquiry, setPreparedInquiry] = useState<FormState | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
@@ -53,45 +54,91 @@ export const ContactForm: React.FC = () => {
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length === 0) {
-      setSubmitted({ ...form });
-      setForm(INITIAL_STATE);
+      setPreparedInquiry({ ...form });
+      setCopied(false);
     }
   };
 
-  if (submitted) {
+  const buildEmailBody = (data: FormState) =>
+    `Full Name: ${data.fullName}\nReply Email: ${data.email}\nPhone: ${
+      data.phone || 'Not provided'
+    }\nTopic: ${data.inquiryType}\n\nMessage:\n${data.message}`;
+
+  const handleCopy = async () => {
+    if (!preparedInquiry || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(buildEmailBody(preparedInquiry));
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  if (preparedInquiry) {
+    const mailtoHref = `mailto:${UNIVERSITY_INFO.emailPrimary}?subject=${encodeURIComponent(
+      `[NEUB Inquiry] ${preparedInquiry.inquiryType} — ${preparedInquiry.fullName}`
+    )}&body=${encodeURIComponent(buildEmailBody(preparedInquiry))}`;
+
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-4">
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
-          <div>
-            <h3 className="font-serif text-xl font-semibold text-[#0B1F3A]">
-              Inquiry Prepared for Submission
-            </h3>
-            <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-              Thank you, <span className="font-semibold text-[#0B1F3A]">{submitted.fullName}</span>.
-              Your inquiry regarding{' '}
-              <span className="font-semibold text-[#0B1F3A]">{submitted.inquiryType}</span> has been
-              validated. Because this portal runs without a backend mail relay, please send urgent
-              admission or registrar queries directly to{' '}
-              <a
-                href={`mailto:${UNIVERSITY_INFO.emailPrimary}?subject=${encodeURIComponent(
-                  `[NEUB Inquiry] ${submitted.inquiryType}`
-                )}&body=${encodeURIComponent(
-                  `Name: ${submitted.fullName}\nPhone: ${submitted.phone || 'N/A'}\n\n${submitted.message}`
-                )}`}
-                className="font-semibold text-[#856108] underline"
-              >
-                {UNIVERSITY_INFO.emailPrimary}
-              </a>{' '}
-              or call <span className="tabular-nums font-medium">{UNIVERSITY_INFO.mobile}</span>.
+          <Info className="w-6 h-6 text-[#856108] shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="space-y-3">
+            <div>
+              <p className="text-xs font-semibold text-[#856108]">
+                Not Sent Automatically · Static Portal Notice
+              </p>
+              <h3 className="font-serif text-xl font-semibold text-[#0B1F3A] mt-0.5">
+                Inquiry Validated Locally — Ready to Send via Email
+              </h3>
+            </div>
+
+            <p className="text-sm text-slate-600 leading-relaxed">
+              This website runs as a static frontend portal without a live backend mail server, so{' '}
+              <strong className="text-[#0B1F3A]">your message has not been transmitted yet</strong>.
+              Use your email application below to send the formatted inquiry directly to{' '}
+              <span className="font-semibold text-[#0B1F3A]">{UNIVERSITY_INFO.emailPrimary}</span>,
+              or contact the campus office by telephone at{' '}
+              <span className="tabular-nums font-medium">{UNIVERSITY_INFO.mobile}</span>.
             </p>
-            <button
-              type="button"
-              onClick={() => setSubmitted(null)}
-              className="mt-5 px-4 py-2 text-xs font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-md transition-colors"
-            >
-              Send Another Inquiry
-            </button>
+
+            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 whitespace-pre-line font-mono">
+              {buildEmailBody(preparedInquiry)}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
+                href={mailtoHref}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-md transition-colors"
+              >
+                <Mail className="w-4 h-4 text-[#D8B44A]" aria-hidden="true" />
+                <span>Open in Email App ({UNIVERSITY_INFO.emailPrimary})</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#0B1F3A] border border-slate-300 hover:bg-slate-50 rounded-md transition-colors"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                    <span>Copied Inquiry</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Message</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreparedInquiry(null)}
+                className="px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-[#0B1F3A] rounded-md"
+              >
+                Edit Message
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -106,16 +153,21 @@ export const ContactForm: React.FC = () => {
     >
       <div>
         <h3 className="font-serif text-xl font-semibold text-[#0B1F3A]">
-          Send an Institutional Inquiry
+          Prepare an Institutional Inquiry
         </h3>
         <p className="text-xs text-slate-500 mt-1">
-          Direct questions to the Admission Office, Registrar, or Academic Departments.
+          Validates your message locally and prepares an email addressed to{' '}
+          <span className="font-medium text-slate-700">{UNIVERSITY_INFO.emailPrimary}</span> (no
+          backend server submission is performed on this static site).
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="neub-fullname" className="block text-xs font-semibold text-slate-700 mb-1.5">
+          <label
+            htmlFor="neub-fullname"
+            className="block text-xs font-semibold text-slate-700 mb-1.5"
+          >
             Full Name <span className="text-rose-700">*</span>
           </label>
           <input
@@ -231,7 +283,7 @@ export const ContactForm: React.FC = () => {
         className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B27]"
       >
         <Send className="w-4 h-4 text-[#D8B44A]" aria-hidden="true" />
-        <span>Submit Inquiry</span>
+        <span>Prepare Email Inquiry</span>
       </button>
     </form>
   );

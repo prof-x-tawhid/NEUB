@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { BackToTop } from './components/BackToTop';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { SearchModal } from './components/SearchModal';
@@ -18,11 +19,38 @@ import { DepartmentDetailPage } from './pages/DepartmentDetailPage';
 import { HomePage } from './pages/HomePage';
 import { NewsDetailPage } from './pages/NewsDetailPage';
 import { NewsPage } from './pages/NewsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { NoticeDetailPage } from './pages/NoticeDetailPage';
 import { NoticesPage } from './pages/NoticesPage';
 import { ProgramDetailPage } from './pages/ProgramDetailPage';
 import { ResearchPage } from './pages/ResearchPage';
 import { RouteState } from './types/navigation';
+
+const ABOUT_SECTIONS = new Set([
+  'overview',
+  'vision-mission',
+  'vice-chancellor',
+  'administration',
+  'governing-bodies',
+  'campus-facilities',
+]);
+
+const ACADEMICS_SECTIONS = new Set([
+  'faculties',
+  'departments',
+  'undergraduate',
+  'postgraduate',
+  'calendar',
+  'syllabus',
+]);
+
+const ADMISSION_SECTIONS = new Set([
+  'why-neub',
+  'requirements',
+  'programs-fees',
+  'scholarships',
+  'how-to-apply',
+]);
 
 function parseHashToRoute(): RouteState {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
@@ -31,27 +59,64 @@ function parseHashToRoute(): RouteState {
   const parts = raw.split('/').filter(Boolean);
   const [root, second, third] = parts;
 
-  if (root === 'about') return { page: 'about', subSection: second || 'overview' };
+  if (root === 'about') {
+    const sub = second || 'overview';
+    if (!ABOUT_SECTIONS.has(sub) || parts.length > 2) {
+      return { page: 'not-found', slug: `#/${raw}` };
+    }
+    return { page: 'about', subSection: sub };
+  }
+
   if (root === 'academics') {
-    if (second === 'departments' && third) {
-      return { page: 'department-detail', slug: third };
+    if (second === 'departments' && third && parts.length === 3) {
+      const exists = DEPARTMENTS.some((d) => d.slug === third);
+      return exists
+        ? { page: 'department-detail', slug: third }
+        : { page: 'not-found', slug: `#/${raw}` };
     }
-    if (second === 'programs' && third) {
-      return { page: 'program-detail', slug: third };
+    if (second === 'programs' && third && parts.length === 3) {
+      const exists = PROGRAMS.some((p) => p.slug === third);
+      return exists
+        ? { page: 'program-detail', slug: third }
+        : { page: 'not-found', slug: `#/${raw}` };
     }
-    return { page: 'academics', subSection: second || 'faculties' };
+    const sub = second || 'faculties';
+    if (!ACADEMICS_SECTIONS.has(sub) || parts.length > 2) {
+      return { page: 'not-found', slug: `#/${raw}` };
+    }
+    return { page: 'academics', subSection: sub };
   }
-  if (root === 'admission') return { page: 'admission', subSection: second || 'why-neub' };
-  if (root === 'research') return { page: 'research' };
-  if (root === 'campus-life') return { page: 'campus-life' };
+
+  if (root === 'admission') {
+    const sub = second || 'why-neub';
+    if (!ADMISSION_SECTIONS.has(sub) || parts.length > 2) {
+      return { page: 'not-found', slug: `#/${raw}` };
+    }
+    return { page: 'admission', subSection: sub };
+  }
+
+  if (root === 'research' && parts.length === 1) return { page: 'research' };
+  if (root === 'campus-life' && parts.length === 1) return { page: 'campus-life' };
+
   if (root === 'news') {
-    return second ? { page: 'news-detail', slug: second } : { page: 'news' };
+    if (!second) return { page: 'news' };
+    if (parts.length > 2) return { page: 'not-found', slug: `#/${raw}` };
+    const exists = NEWS_ITEMS.some((n) => n.id === second);
+    return exists ? { page: 'news-detail', slug: second } : { page: 'not-found', slug: `#/${raw}` };
   }
+
   if (root === 'notices') {
-    return second ? { page: 'notice-detail', slug: second } : { page: 'notices' };
+    if (!second) return { page: 'notices' };
+    if (parts.length > 2) return { page: 'not-found', slug: `#/${raw}` };
+    const exists = NOTICES.some((n) => n.id === second);
+    return exists
+      ? { page: 'notice-detail', slug: second }
+      : { page: 'not-found', slug: `#/${raw}` };
   }
-  if (root === 'contact') return { page: 'contact' };
-  return { page: 'home' };
+
+  if (root === 'contact' && parts.length === 1) return { page: 'contact' };
+
+  return { page: 'not-found', slug: `#/${raw}` };
 }
 
 function routeToHash(route: RouteState): string {
@@ -82,46 +147,103 @@ function routeToHash(route: RouteState): string {
       return `#/notices/${route.slug || ''}`;
     case 'contact':
       return '#/contact';
+    case 'not-found':
+      return route.slug || '#/404';
   }
 }
 
-function getSeoTitle(route: RouteState): string {
+function getSeoMetadata(route: RouteState): { title: string; description: string } {
   const suffix = 'North East University Bangladesh (NEUB) — Sylhet';
   switch (route.page) {
     case 'home':
-      return `North East University Bangladesh (NEUB) | Education with Innovation — Sylhet`;
+      return {
+        title: `North East University Bangladesh (NEUB) | Education with Innovation — Sylhet`,
+        description:
+          'North East University Bangladesh (NEUB), established in 2012 in Telihaor, Sheikhghat, Sylhet. Explore academic schools, departments, admissions, and campus life.',
+      };
     case 'about':
-      return `About NEUB | ${suffix}`;
+      return {
+        title: `About NEUB | ${suffix}`,
+        description:
+          'Overview, Vision & Mission, Office of the Vice-Chancellor, Administration, Board of Trustees, and Campus Facilities at NEUB Sylhet.',
+      };
     case 'academics':
-      return `Academics & Programs | ${suffix}`;
+      return {
+        title: `Academics & Programs | ${suffix}`,
+        description:
+          'Explore five academic schools, six departments, undergraduate and postgraduate degree tracks, academic calendar, and downloadable syllabus outlines at NEUB.',
+      };
     case 'department-detail': {
       const dept = DEPARTMENTS.find((d) => d.slug === route.slug);
-      return `${dept ? dept.name : 'Department'} | ${suffix}`;
+      return {
+        title: `${dept ? dept.name : 'Department'} | ${suffix}`,
+        description: dept ? dept.overview : 'Academic department profile at NEUB Sylhet.',
+      };
     }
     case 'program-detail': {
       const prog = PROGRAMS.find((p) => p.slug === route.slug);
-      return `${prog ? prog.title : 'Program'} | ${suffix}`;
+      return {
+        title: `${prog ? prog.title : 'Program'} | ${suffix}`,
+        description: prog
+          ? `${prog.title} (${prog.level}) at ${prog.departmentName}, NEUB Sylhet.`
+          : 'Academic degree program at NEUB Sylhet.',
+      };
     }
     case 'admission':
-      return `Admissions & Waivers | ${suffix}`;
+      return {
+        title: `Admissions & Waivers | ${suffix}`,
+        description:
+          'Undergraduate and postgraduate admission eligibility, required documents, tuition waiver guidelines (30%–100%), and link to the official NEUB admission portal.',
+      };
     case 'research':
-      return `Research & Central Library | ${suffix}`;
+      return {
+        title: `Research & Central Library | ${suffix}`,
+        description:
+          'NEUB Central Library access, Core i5/i7 computing and robotics laboratories, and downloadable academic resources.',
+      };
     case 'campus-life':
-      return `Campus Life & Student Clubs | ${suffix}`;
+      return {
+        title: `Campus Life & Student Clubs | ${suffix}`,
+        description:
+          'Discover student clubs, debating, cultural activities, social services, and student musical ensemble Cosmic Ray at NEUB.',
+      };
     case 'news':
-      return `News & Events | ${suffix}`;
+      return {
+        title: `Institutional Profiles & News | ${suffix}`,
+        description:
+          'Institutional profiles, departmental spotlights, and clearly labeled editable news templates for NEUB Sylhet.',
+      };
     case 'news-detail': {
       const article = NEWS_ITEMS.find((n) => n.id === route.slug);
-      return `${article ? article.title : 'News'} | ${suffix}`;
+      return {
+        title: `${article ? article.title : 'Article'} | ${suffix}`,
+        description: article ? article.excerpt : 'NEUB institutional feature.',
+      };
     }
     case 'notices':
-      return `Notices Archive | ${suffix}`;
+      return {
+        title: `Notices Archive | ${suffix}`,
+        description:
+          'Verified university reference guides and clearly separated editable circular templates at NEUB Sylhet.',
+      };
     case 'notice-detail': {
       const notice = NOTICES.find((n) => n.id === route.slug);
-      return `${notice ? notice.title : 'Notice'} | ${suffix}`;
+      return {
+        title: `${notice ? notice.title : 'Notice'} | ${suffix}`,
+        description: notice ? notice.summary : 'University notice reference.',
+      };
     }
     case 'contact':
-      return `Contact & Campus Map | ${suffix}`;
+      return {
+        title: `Contact & Campus Map | ${suffix}`,
+        description:
+          'Visit NEUB at Telihaor, Sheikhghat, Sylhet-3100. View interactive campus landmarks, telephone contacts, and email inquiry preparation.',
+      };
+    case 'not-found':
+      return {
+        title: `404 Page Not Found | ${suffix}`,
+        description: 'The requested page or resource could not be found on the NEUB portal.',
+      };
   }
 }
 
@@ -139,7 +261,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = getSeoTitle(route);
+    const meta = getSeoMetadata(route);
+    document.title = meta.title;
+
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', meta.description);
+
+    const ogTitleEl = document.querySelector('meta[property="og:title"]');
+    if (ogTitleEl) ogTitleEl.setAttribute('content', meta.title);
+
+    const ogDescEl = document.querySelector('meta[property="og:description"]');
+    if (ogDescEl) ogDescEl.setAttribute('content', meta.description);
   }, [route]);
 
   useEffect(() => {
@@ -172,9 +304,21 @@ export default function App() {
       case 'academics':
         return <AcademicsPage subSection={route.subSection} onNavigate={navigate} />;
       case 'department-detail':
-        return <DepartmentDetailPage slug={route.slug || ''} onNavigate={navigate} />;
+        return (
+          <DepartmentDetailPage
+            slug={route.slug || ''}
+            onNavigate={navigate}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+        );
       case 'program-detail':
-        return <ProgramDetailPage slug={route.slug || ''} onNavigate={navigate} />;
+        return (
+          <ProgramDetailPage
+            slug={route.slug || ''}
+            onNavigate={navigate}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+        );
       case 'admission':
         return <AdmissionPage subSection={route.subSection} onNavigate={navigate} />;
       case 'research':
@@ -184,33 +328,64 @@ export default function App() {
       case 'news':
         return <NewsPage onNavigate={navigate} />;
       case 'news-detail':
-        return <NewsDetailPage slug={route.slug || ''} onNavigate={navigate} />;
+        return (
+          <NewsDetailPage
+            slug={route.slug || ''}
+            onNavigate={navigate}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+        );
       case 'notices':
         return <NoticesPage onNavigate={navigate} />;
       case 'notice-detail':
-        return <NoticeDetailPage slug={route.slug || ''} onNavigate={navigate} />;
+        return (
+          <NoticeDetailPage
+            slug={route.slug || ''}
+            onNavigate={navigate}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+        );
       case 'contact':
         return <ContactPage onNavigate={navigate} />;
+      case 'not-found':
+        return (
+          <NotFoundPage
+            requestedPath={route.slug}
+            onNavigate={navigate}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+        );
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900">
-      <Navbar
-        currentRoute={route}
-        onNavigate={navigate}
-        onOpenSearch={() => setSearchOpen(true)}
-      />
+    <ErrorBoundary>
+      <div className="min-h-screen flex flex-col bg-white text-slate-900">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#0B1F3A] focus:text-white focus:rounded-md focus:text-xs focus:font-semibold focus:outline-2 focus:outline-[#D8B44A]"
+        >
+          Skip to main content
+        </a>
 
-      <main className="flex-1">{renderPage()}</main>
+        <Navbar
+          currentRoute={route}
+          onNavigate={navigate}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
 
-      <Footer onNavigate={navigate} />
-      <BackToTop />
-      <SearchModal
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={navigate}
-      />
-    </div>
+        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+          {renderPage()}
+        </main>
+
+        <Footer onNavigate={navigate} />
+        <BackToTop />
+        <SearchModal
+          isOpen={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onNavigate={navigate}
+        />
+      </div>
+    </ErrorBoundary>
   );
 }

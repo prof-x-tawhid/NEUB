@@ -380,7 +380,7 @@ export const PROGRAMS: AcademicProgram[] = [
     departmentSlug: 'business-administration',
     departmentName: 'Department of Business Administration',
     facultyName: 'School of Business',
-    durationNote: '4-Year Undergraduate Degree (Confirm exact credit load per current NEUB catalog)',
+    durationNote: 'Undergraduate Business Degree — Confirm official duration & credit structure with School of Business',
     eligibilitySummary:
       'Minimum GPA 2.50 in both SSC and HSC (or 2nd division), or combined GPA 6.00 with at least GPA 2.00 in one exam, or equivalent O/A-Level qualifications.',
     curriculumHighlights: [
@@ -409,7 +409,7 @@ export const PROGRAMS: AcademicProgram[] = [
     departmentSlug: 'computer-science-engineering',
     departmentName: 'Department of Computer Science and Engineering (CSE)',
     facultyName: 'School of Engineering and Technology',
-    durationNote: '4-Year Undergraduate Engineering Degree (Confirm exact credit load via neubcse.org)',
+    durationNote: 'Undergraduate Engineering Degree — Confirm credit structure & duration via neubcse.org / Registrar',
     eligibilitySummary:
       'Minimum GPA 2.50 in both SSC and HSC with Science background (or equivalent O/A-Level qualifications; verify subject prerequisites with Admissions).',
     curriculumHighlights: [
@@ -438,7 +438,7 @@ export const PROGRAMS: AcademicProgram[] = [
     departmentSlug: 'english',
     departmentName: 'Department of English',
     facultyName: 'School of Humanities and Social Sciences',
-    durationNote: '4-Year Undergraduate Honours Degree (Confirm exact credit load per catalog)',
+    durationNote: 'Undergraduate Honours Degree — Confirm official duration & credit structure with Department',
     eligibilitySummary:
       'Minimum GPA 2.50 in both SSC and HSC (or combined GPA 6.00 with minimum GPA 2.00 in either exam), or equivalent O/A-Level qualifications.',
     curriculumHighlights: [
@@ -463,7 +463,7 @@ export const PROGRAMS: AcademicProgram[] = [
     departmentSlug: 'law-and-justice',
     departmentName: 'Department of Law and Justice',
     facultyName: 'School of Law and Justice',
-    durationNote: '4-Year Undergraduate Legal Degree (Confirm exact credit load per catalog)',
+    durationNote: 'Undergraduate Legal Degree — Confirm official duration & credit structure with Department',
     eligibilitySummary:
       'Minimum GPA 2.50 in both SSC and HSC (or combined GPA 6.00 with minimum GPA 2.00 in either exam), or equivalent O/A-Level qualifications.',
     curriculumHighlights: [
@@ -488,7 +488,7 @@ export const PROGRAMS: AcademicProgram[] = [
     departmentSlug: 'business-administration',
     departmentName: 'Department of Business Administration',
     facultyName: 'School of Business',
-    durationNote: 'Graduate Degree Track for BBA Holders (Verify exact duration & credits)',
+    durationNote: 'Graduate Degree Track for BBA Holders — Verify exact duration & credits with School of Business',
     eligibilitySummary:
       'Bachelor of Business Administration (BBA) degree from a recognized university satisfying NEUB postgraduate admission criteria.',
     curriculumHighlights: [
@@ -634,6 +634,7 @@ export interface NoticeItem {
   title: string;
   category: 'Academic' | 'Admission' | 'Examination' | 'Administrative' | 'Events';
   dateLabel: string;
+  contentStatus: 'verified-reference' | 'sample-template';
   isPlaceholderNotice: boolean;
   summary: string;
   body: string[];
@@ -644,94 +645,100 @@ export const NOTICES: NoticeItem[] = [
   {
     id: 'admission-intake-guidelines',
     referenceCode: 'NEUB-ADM-REF',
-    title: 'Online Admission Portal & Document Guidelines for Prospective Applicants',
+    title: 'Admission Portal, Eligibility & Document Checklist (Verified Reference)',
     category: 'Admission',
-    dateLabel: 'Editable Intake Cycle · Verify Official Notice',
-    isPlaceholderNotice: true,
+    dateLabel: 'Institutional Reference · Verify Current Term on neub.edu.bd',
+    contentStatus: 'verified-reference',
+    isPlaceholderNotice: false,
     summary:
-      'Prospective undergraduate and postgraduate applicants may submit applications through the official online admission portal or in person at the Telihaor campus admission office.',
+      'Verified NEUB undergraduate eligibility criteria (SSC/HSC GPA 2.50+ or combined 6.00) and required documents for Spring/Fall online or campus applications.',
     body: [
       'North East University Bangladesh accepts applications for Spring and Fall intakes across Undergraduate (BBA, B.Sc. in CSE, B.A. in English, LL.B. Hons.) and Postgraduate (MBA, M.A. in English, LL.M., MDS, MPH) programs.',
-      'Applicants must prepare attested academic transcripts and certificates (SSC/HSC or O/A-Level; Bachelor certificates for postgraduate tracks), recent passport-size photographs, institutional character testimonials, and National ID or Birth Certificate copies.',
-      'Note for Content Editors: Specific application deadlines, admission test dates, and current semester fee circulars should be updated here directly from the official Registrar / Admission Office circular at www.neub.edu.bd.',
+      'Undergraduate applicants generally require a minimum GPA of 2.50 (or 2nd division) in both SSC and HSC examinations, or a combined GPA of 6.00 with at least GPA 2.00 in one exam, or equivalent O-Level/A-Level qualifications.',
+      'Required documents include attested academic transcripts and certificates, passport-size photographs, institutional testimonials/recommendations, and a copy of the National ID or Birth Certificate.',
+      'For active term application deadlines and exact admission test schedules, always consult the official NEUB notice board at www.neub.edu.bd or admission.neu.ac.bd.',
     ],
-    issuedBy: 'Office of Admissions (Reference Guide)',
+    issuedBy: 'NEUB Admission Information Reference',
   },
   {
     id: 'merit-waiver-policy',
     referenceCode: 'NEUB-FIN-REF',
     title: 'Merit-Based Tuition Fee Waivers & Admission Fair Provisions (30%–100%)',
     category: 'Admission',
-    dateLabel: 'Ongoing Policy Reference',
-    isPlaceholderNotice: true,
+    dateLabel: 'Institutional Policy Reference · Confirm Active Slabs',
+    contentStatus: 'verified-reference',
+    isPlaceholderNotice: false,
     summary:
-      'Information on NEUB tuition fee waivers ranging between 30% and 100% based on academic merit, admission fair announcements, and university financial policies.',
+      'Published NEUB waiver provisions range between 30% and 100% on tuition fees and up to 30% on special admission fee campaigns; confirm current semester slabs with Accounts.',
     body: [
-      'True to its founding commitment to quality higher education at an affordable cost in Sylhet, NEUB offers tuition fee waivers between 30% and 100% for eligible incoming and continuing students, alongside special admission fee waivers during promotional intake campaigns.',
-      'Exact GPA slabs, sibling or freedom-fighter quota provisions, and continuation CGPA thresholds vary by intake circular. Students are advised to confirm applicable waiver eligibility with the Accounts and Admission Office prior to registration.',
+      'True to its founding mission of offering quality higher education at an affordable cost in Sylhet, NEUB offers tuition fee waivers between 30% and 100% depending on academic merit, admission fairs, and university waiver criteria, alongside special admission fee waivers (up to 30% during designated promotional drives).',
+      'Exact GPA slabs and continuation CGPA thresholds vary by intake circular. Students must confirm active waiver eligibility directly with the Admission and Accounts Office prior to enrollment.',
     ],
-    issuedBy: 'Admission & Accounts Desk (Editable Policy Template)',
-  },
-  {
-    id: 'academic-calendar-registration',
-    referenceCode: 'NEUB-REG-REF',
-    title: 'Semester Course Registration, Mid-Term & Final Examination Structure',
-    category: 'Academic',
-    dateLabel: 'Spring & Fall Term Structure',
-    isPlaceholderNotice: true,
-    summary:
-      'Standard semester lifecycle covering course registration without fine, mid-term assessments, preparatory study breaks, and final examinations.',
-    body: [
-      'Each regular Spring and Fall semester at North East University Bangladesh follows an organized academic calendar published by the Office of the Registrar.',
-      'Key recurring milestones include Commencement of Classes, Course Registration Without Fine, Mid-Term Examinations, Preparatory Study Break, Semester Final Examinations, and Institutional Holidays.',
-      'Editable Placeholder: Replace this template entry with the signed Registrar notice PDF or exact term calendar dates for the active semester.',
-    ],
-    issuedBy: 'Office of the Registrar (Template)',
+    issuedBy: 'NEUB Financial Waiver Reference',
   },
   {
     id: 'library-borrowing-rules',
     referenceCode: 'NEUB-LIB-REF',
-    title: 'Central Library Access, Digital Resources & 14-Day Book Lending Guidelines',
+    title: 'Central Library Access, Digital Resources & 14-Day Book Lending Rules',
     category: 'Administrative',
-    dateLabel: 'Library Operations Notice',
+    dateLabel: 'Verified Library Operations Policy',
+    contentStatus: 'verified-reference',
     isPlaceholderNotice: false,
     summary:
-      'Registered students with valid university ID cards may access reading rooms, online academic databases, and borrow circulating library volumes for up to 14 days.',
+      'Registered students with valid university ID cards may access reading rooms, digital resources, and borrow circulating library volumes for up to 14 days.',
     body: [
       'The NEUB Central Library supports undergraduate and graduate coursework across Business, Computer Science & Engineering, English Literature, Law, Development Studies, and Public Health.',
-      'Registered students carrying a valid NEUB Student ID Card may borrow circulating books for a standard 14-day period, subject to renewal rules and timely return policies.',
+      'Registered students carrying a valid NEUB Student ID Card may borrow circulating books for up to 14 days, subject to library regulations and timely return policies.',
     ],
     issuedBy: 'NEUB Central Library',
   },
   {
-    id: 'cse-ict-fest-notice',
-    referenceCode: 'NEUB-CSE-REF',
-    title: 'Department of CSE Co-Curricular Coding Contests & NEUB ICT Fest Engagement',
-    category: 'Events',
-    dateLabel: 'Departmental Activity Highlight',
+    id: 'academic-calendar-registration',
+    referenceCode: 'SAMPLE-REG-01',
+    title: '[Sample Template] Semester Course Registration, Mid-Term & Final Exam Schedule',
+    category: 'Academic',
+    dateLabel: 'Editable Sample Template · Not an Official Circular',
+    contentStatus: 'sample-template',
     isPlaceholderNotice: true,
     summary:
-      'Updates on competitive programming, robotics workshops, and regional tech showcases hosted by the Department of CSE and NEUB CSE Society.',
+      'Editable layout template demonstrating how Registrar course registration windows, mid-term dates, and preparatory breaks can be published once signed circulars are issued.',
     body: [
-      'Since 2012, the Department of Computer Science and Engineering (neubcse.org) has cultivated hands-on technical problem-solving through programming contests, hardware demonstrations, and regional ICT festivals for university and college students.',
-      'Editable Placeholder: Add upcoming registration links, contest rulebooks, and verified event schedules issued by the Department of CSE and NEUB CSE Society.',
+      'SAMPLE TEMPLATE NOTICE: This entry is a structural placeholder illustrating the standard NEUB semester lifecycle (Class Start, Course Registration Without Fine, Mid-Term Examinations, Preparatory Break, and Final Examinations).',
+      'It is NOT an official announcement for any active semester. Replace this template with the signed Registrar circular PDF or official dates from www.neub.edu.bd.',
     ],
-    issuedBy: 'Department of CSE & NEUB CSE Society',
+    issuedBy: 'Sample Notice Template (Replace with Registrar Circular)',
+  },
+  {
+    id: 'cse-ict-fest-notice',
+    referenceCode: 'SAMPLE-EVT-02',
+    title: '[Sample Template] Department of CSE Programming Contest & ICT Fest Circular',
+    category: 'Events',
+    dateLabel: 'Editable Sample Template · Not an Official Circular',
+    contentStatus: 'sample-template',
+    isPlaceholderNotice: true,
+    summary:
+      'Editable event notice slot for upcoming Department of CSE coding contests or NEUB ICT Fest circulars once dates and registration links are announced.',
+    body: [
+      'SAMPLE TEMPLATE NOTICE: While the Department of CSE (est. 2012, neubcse.org) regularly hosts programming contests and the NEUB ICT Fest, this specific notice slot is an editable template with no active event dates.',
+      'Replace with official event dates, team rules, and registration links published by the Department of CSE and NEUB CSE Society.',
+    ],
+    issuedBy: 'Sample Event Template (Department of CSE)',
   },
   {
     id: 'exam-seat-plan-template',
-    referenceCode: 'NEUB-EXM-REF',
-    title: 'Examination Admit Card & Seat Plan Verification Guidelines',
+    referenceCode: 'SAMPLE-EXM-03',
+    title: '[Sample Template] Examination Admit Card & Room Seat Plan Circular',
     category: 'Examination',
-    dateLabel: 'Examination Controller Template',
+    dateLabel: 'Editable Sample Template · Not an Official Circular',
+    contentStatus: 'sample-template',
     isPlaceholderNotice: true,
     summary:
-      'Standard instructions for collecting examination admit cards, verifying room allocations, and adhering to university examination conduct rules.',
+      'Editable examination circular template ready to be replaced with verified room seat plans and exam routines from the Controller of Examinations.',
     body: [
-      'Students appearing in Mid-Term and Semester Final Examinations must clear semester dues per university schedule, collect their official Admit Card, and carry their valid NEUB Student ID Card to the examination hall.',
-      'Editable Placeholder: Publish the verified room-wise seat plan and examination routine issued by the Office of the Controller of Examinations here.',
+      'SAMPLE TEMPLATE NOTICE: This placeholder demonstrates how examination admit card instructions and room-wise seat plans appear in the archive.',
+      'It is NOT a live examination circular. Consult the Office of the Controller of Examinations or www.neub.edu.bd for official routines.',
     ],
-    issuedBy: 'Office of the Controller of Examinations (Template)',
+    issuedBy: 'Sample Template (Controller of Examinations)',
   },
 ];
 
@@ -744,70 +751,74 @@ export interface NewsArticle {
   image: string;
   excerpt: string;
   content: string[];
+  contentStatus: 'verified-reference' | 'sample-template';
   isEditableTemplate: boolean;
 }
 
 export const NEWS_ITEMS: NewsArticle[] = [
   {
     id: 'education-with-innovation-sylhet',
-    title: 'Education with Innovation: Over a Decade of Higher Education in Sylhet',
+    title: 'Education with Innovation: Institutional Profile Since 2012',
     category: 'Governance',
-    dateLabel: 'Institutional Feature',
+    dateLabel: 'Institutional Profile · Verified Overview',
     readTime: '3 min read',
     image: IMAGES.heroCampus,
     excerpt:
-      'Founded in 2012 in Telihaor, Sheikhghat, North East University Bangladesh continues to expand accessible, career-oriented higher education across five academic schools.',
+      'Founded in 2012 in Telihaor, Sheikhghat, North East University Bangladesh advances accessible higher education across five academic schools in Sylhet.',
     content: [
-      'Established in 2012 in Sylhet, North East University Bangladesh (NEUB) was founded to bring high-standard, affordable higher education to students across the Sylhet division and beyond.',
-      'Guided by its institutional motto, "Education with Innovation", NEUB integrates ethical grounding, critical communication, and industry-aligned coursework across Business Administration, Computer Science & Engineering, English, Law & Justice, Development Studies, and Public Health.',
-      'Continuous collaboration between academic departments, laboratory facilities, and student-led societies keeps campus learning dynamic and community-connected.',
+      'Established in 2012 in Sylhet, North East University Bangladesh (NEUB) was founded to provide quality higher education at an affordable cost for students across the region.',
+      'Guided by its institutional motto, "Education with Innovation", NEUB operates across Business Administration, Computer Science & Engineering, English, Law & Justice, Development Studies & Public Administration, and Public Health.',
+      'For current official university announcements and press releases, visit www.neub.edu.bd.',
     ],
+    contentStatus: 'verified-reference',
     isEditableTemplate: false,
   },
   {
     id: 'neub-ict-fest-robotics-culture',
-    title: 'Hands-On Engineering: Computing Labs, Hardware Prototyping & ICT Fest',
+    title: 'Computing Labs, Hardware Prototyping & NEUB ICT Fest Culture',
     category: 'Engineering & Tech',
-    dateLabel: 'Department Spotlight · CSE',
-    readTime: '4 min read',
+    dateLabel: 'Department Profile · CSE (Est. 2012)',
+    readTime: '3 min read',
     image: IMAGES.cseLab,
     excerpt:
-      'From Core i5/i7 computing workstations to Arduino and Raspberry Pi hardware benches, NEUB CSE students translate theory into working prototypes.',
+      'Inside the Department of Computer Science and Engineering: Core i5/i7 workstations, Arduino and Raspberry Pi hardware benches, and student technical events.',
     content: [
-      'Within the School of Engineering and Technology, the Department of Computer Science and Engineering pairs classroom theory with practical laboratory instruction.',
-      'Students build software applications, embedded microcontrollers, and robotics systems while collaborating through the NEUB CSE Society and participating in regional initiatives such as the NEUB ICT Fest.',
-      'Further departmental announcements and curriculum resources are maintained alongside the department portal at neubcse.org.',
+      'Established in 2012 under the School of Engineering and Technology, the Department of Computer Science and Engineering combines classroom instruction with practical lab facilities.',
+      'Campus facilities include Core i5/i7 computing laboratories, high-speed internet, hardware prototyping setups (Arduino, Raspberry Pi), and technical community activities including coding contests and the NEUB ICT Fest.',
+      'Departmental curriculum and cost tools are also maintained on the department portal at neubcse.org.',
     ],
+    contentStatus: 'verified-reference',
     isEditableTemplate: false,
   },
   {
     id: 'student-societies-campus-community',
-    title: 'Vibrant Student Societies: Debate, Culture, Social Service & Music',
+    title: 'Student Societies at NEUB: Academic Clubs, Debate, Service & Music',
     category: 'Student Life',
-    dateLabel: 'Campus Life Feature',
+    dateLabel: 'Institutional Profile · Student Organizations',
     readTime: '3 min read',
     image: IMAGES.campusCourtyard,
     excerpt:
-      'Seven active academic and cultural clubs—alongside student musical band Cosmic Ray—shape collaborative leadership outside the lecture hall.',
+      'Seven chartered student clubs—plus musical ensemble Cosmic Ray—support co-curricular growth across business, technology, literature, law, and civic service.',
     content: [
-      'Student development at NEUB extends well beyond coursework through dedicated organizations including the NEUB Business Club, NEUB CSE Society, NEUB English Council, and NEUB Law Students Forum.',
-      'Cross-departmental organizations—the NEUB Cultural Club, NEUB Debating Society, NEUB Social Services Club, and student musical ensemble Cosmic Ray—provide avenues for civic service, public speaking, and artistic expression throughout the academic year.',
+      'Co-curricular engagement at NEUB spans departmental societies—NEUB Business Club, NEUB CSE Society, NEUB English Council, and NEUB Law Students Forum—alongside the NEUB Cultural Club, NEUB Debating Society, NEUB Social Services Club, and student musical band Cosmic Ray.',
     ],
+    contentStatus: 'verified-reference',
     isEditableTemplate: false,
   },
   {
     id: 'central-library-academic-research',
-    title: 'Expanding Scholarly Access at the NEUB Central Library & Seminar Halls',
+    title: '[Sample News Template] Campus Seminar & Event Recap Placeholder',
     category: 'Campus',
-    dateLabel: 'Academic Resources',
-    readTime: '3 min read',
+    dateLabel: 'Editable Sample Template · Not a Live News Report',
+    readTime: '2 min read',
     image: IMAGES.libraryStudy,
     excerpt:
-      'Quiet reading halls, curated print collections, and digital knowledge bases support undergraduate theses and graduate research across all six departments.',
+      'Editable news slot showing how upcoming NEUB seminar recaps, convocation stories, or guest lecture reports can be formatted in this archive.',
     content: [
-      'The Central Library serves as the intellectual anchor of the Telihaor campus, offering quiet study seating, subject-specific reference sections, and 14-day circulating book privileges for registered students.',
-      'Editable News Slot: Campus event recaps, guest seminar photographs, and convocation highlights can be updated directly in src/data/universityData.ts.',
+      'SAMPLE TEMPLATE ARTICLE: This item demonstrates the article layout for future campus event stories, seminar coverage, or convocation announcements.',
+      'It is NOT a report of a specific dated event. Replace this placeholder in src/data/universityData.ts with verified campus news from www.neub.edu.bd.',
     ],
+    contentStatus: 'sample-template',
     isEditableTemplate: true,
   },
 ];

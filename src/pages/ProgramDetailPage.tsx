@@ -3,14 +3,31 @@ import { ArrowRight, CheckCircle2, Download, ExternalLink } from 'lucide-react';
 import { PROGRAMS, UNIVERSITY_INFO } from '../data/universityData';
 import { RouteState } from '../types/navigation';
 import { PageHeader } from '../components/PageHeader';
+import { NotFoundPage } from './NotFoundPage';
 
 interface ProgramDetailPageProps {
   slug: string;
   onNavigate: (route: RouteState) => void;
+  onOpenSearch?: () => void;
 }
 
-export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ slug, onNavigate }) => {
-  const program = PROGRAMS.find((p) => p.slug === slug) || PROGRAMS[0];
+export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({
+  slug,
+  onNavigate,
+  onOpenSearch,
+}) => {
+  const program = PROGRAMS.find((p) => p.slug === slug);
+
+  if (!program) {
+    return (
+      <NotFoundPage
+        requestedPath={`#/academics/programs/${slug}`}
+        resourceType="degree program"
+        onNavigate={onNavigate}
+        onOpenSearch={onOpenSearch}
+      />
+    );
+  }
 
   return (
     <div>
@@ -41,9 +58,14 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ slug, onNa
           </div>
 
           <div>
-            <h2 className="font-serif text-2xl font-semibold text-[#0B1F3A] mb-4">
-              Core Curriculum Areas
-            </h2>
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
+              <h2 className="font-serif text-2xl font-semibold text-[#0B1F3A]">
+                Core Curriculum Areas
+              </h2>
+              <span className="text-xs text-slate-500">
+                General discipline summary — verify exact course codes with Department Office
+              </span>
+            </div>
             <ul className="space-y-3">
               {program.curriculumHighlights.map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-slate-700">
@@ -59,7 +81,7 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ slug, onNa
 
           <div>
             <h2 className="font-serif text-2xl font-semibold text-[#0B1F3A] mb-4">
-              Graduate & Career Pathways
+              Illustrative Career Pathways
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {program.careerPathways.map((path) => (
@@ -76,9 +98,7 @@ export const ProgramDetailPage: React.FC<ProgramDetailPageProps> = ({ slug, onNa
 
         <aside className="lg:col-span-4 space-y-5">
           <div className="bg-[#0B1F3A] text-white rounded-xl p-6 space-y-4">
-            <h3 className="font-serif text-xl font-semibold text-white">
-              Tuition & Application
-            </h3>
+            <h3 className="font-serif text-xl font-semibold text-white">Tuition & Application</h3>
             <p className="text-xs text-slate-200 leading-relaxed">{program.tuitionNote}</p>
             <a
               href={UNIVERSITY_INFO.admissionPortalUrl}

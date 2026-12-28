@@ -11,7 +11,8 @@ export type PageId =
   | 'news-detail'
   | 'notices'
   | 'notice-detail'
-  | 'contact';
+  | 'contact'
+  | 'not-found';
 
 export interface RouteState {
   page: PageId;

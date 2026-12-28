@@ -168,6 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <button
                     type="button"
+                    aria-current={active ? 'page' : undefined}
                     aria-expanded={hasChildren ? isOpen : undefined}
                     aria-haspopup={hasChildren ? 'true' : undefined}
                     onClick={() => {

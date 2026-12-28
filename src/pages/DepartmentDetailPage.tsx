@@ -4,17 +4,32 @@ import { DEPARTMENTS, PROGRAMS } from '../data/universityData';
 import { RouteState } from '../types/navigation';
 import { MediaFrame } from '../components/MediaFrame';
 import { PageHeader } from '../components/PageHeader';
+import { NotFoundPage } from './NotFoundPage';
 
 interface DepartmentDetailPageProps {
   slug: string;
   onNavigate: (route: RouteState) => void;
+  onOpenSearch?: () => void;
 }
 
 export const DepartmentDetailPage: React.FC<DepartmentDetailPageProps> = ({
   slug,
   onNavigate,
+  onOpenSearch,
 }) => {
-  const dept = DEPARTMENTS.find((d) => d.slug === slug) || DEPARTMENTS[0];
+  const dept = DEPARTMENTS.find((d) => d.slug === slug);
+
+  if (!dept) {
+    return (
+      <NotFoundPage
+        requestedPath={`#/academics/departments/${slug}`}
+        resourceType="academic department"
+        onNavigate={onNavigate}
+        onOpenSearch={onOpenSearch}
+      />
+    );
+  }
+
   const deptPrograms = PROGRAMS.filter((p) => p.departmentSlug === dept.slug);
 
   return (
@@ -111,7 +126,10 @@ export const DepartmentDetailPage: React.FC<DepartmentDetailPageProps> = ({
                   </h3>
                   <p className="text-xs text-slate-500 mt-1.5">{prog.durationNote}</p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#0B1F3A] shrink-0 mt-1" />
+                <ArrowRight
+                  className="w-4 h-4 text-slate-400 group-hover:text-[#0B1F3A] shrink-0 mt-1"
+                  aria-hidden="true"
+                />
               </button>
             ))}
           </div>

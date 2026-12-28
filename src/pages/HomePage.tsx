@@ -25,7 +25,7 @@ import {
 import { RouteState } from '../types/navigation';
 import { ContactForm } from '../components/ContactForm';
 import { InteractiveCampusMap } from '../components/InteractiveCampusMap';
-import { MediaFrame } from '../components/MediaFrame';
+import { getResponsiveImageSources, MediaFrame } from '../components/MediaFrame';
 
 interface HomePageProps {
   onNavigate: (route: RouteState) => void;
@@ -35,19 +35,32 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const [programTab, setProgramTab] = useState<'Undergraduate' | 'Postgraduate'>('Undergraduate');
 
   const filteredPrograms = PROGRAMS.filter((p) => p.level === programTab);
+  const verifiedNotices = NOTICES.filter((n) => n.contentStatus === 'verified-reference');
+  const verifiedNews = NEWS_ITEMS.filter((n) => n.contentStatus === 'verified-reference');
+  const heroSources = getResponsiveImageSources(IMAGES.heroCampus);
 
   return (
     <div>
       {/* 1. Large Campus Photographic Hero Section */}
       <section className="relative bg-[#061326] text-white overflow-hidden">
         <div className="relative min-h-[560px] lg:min-h-[640px] flex items-center">
-          <img
-            src={IMAGES.heroCampus}
-            alt="North East University Bangladesh modern academic campus building and landscaped courtyard in Sylhet"
-            referrerPolicy="no-referrer"
-            loading="eager"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          />
+          <picture className="absolute inset-0 w-full h-full block">
+            {heroSources && (
+              <>
+                <source type="image/avif" srcSet={heroSources.avifSrcSet} sizes="100vw" />
+                <source type="image/webp" srcSet={heroSources.webpSrcSet} sizes="100vw" />
+              </>
+            )}
+            <img
+              src={IMAGES.heroCampus}
+              alt="North East University Bangladesh modern academic campus building and landscaped courtyard in Sylhet"
+              referrerPolicy="no-referrer"
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              className="w-full h-full object-cover object-center"
+            />
+          </picture>
           {/* Measured gradient scrim for WCAG AA legibility */}
           <div
             className="absolute inset-0 bg-gradient-to-r from-[#061326]/95 via-[#0B1F3A]/80 to-[#061326]/35"
@@ -384,16 +397,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* 5. Latest Notices & News / Events */}
+      {/* 5. Verified Institutional Notices & Profiles */}
       <section className="py-16 lg:py-24 bg-white border-b border-slate-200/80">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Notices Board */}
+          {/* Verified Reference Notices */}
           <div className="lg:col-span-5">
             <div className="flex items-end justify-between gap-4 pb-4 border-b border-slate-200">
               <div>
-                <p className="text-xs font-semibold text-[#856108]">Official Reference Board</p>
+                <p className="text-xs font-semibold text-[#856108]">
+                  Verified Institutional Guides
+                </p>
                 <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#0B1F3A] mt-1">
-                  Latest Notices
+                  Reference Notices
                 </h2>
               </div>
               <button
@@ -401,12 +416,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 onClick={() => onNavigate({ page: 'notices' })}
                 className="text-xs font-semibold text-[#0B1F3A] hover:text-[#856108] whitespace-nowrap shrink-0"
               >
-                All Notices →
+                Notices Archive →
               </button>
             </div>
 
             <div className="divide-y divide-slate-200">
-              {NOTICES.slice(0, 4).map((notice) => (
+              {verifiedNotices.map((notice) => (
                 <button
                   key={notice.id}
                   type="button"
@@ -431,15 +446,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 </button>
               ))}
             </div>
+
+            <div className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-500">
+              For time-sensitive live circulars and exam routines, check{' '}
+              <a
+                href={UNIVERSITY_INFO.officialWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#856108] hover:underline inline-flex items-center gap-1"
+              >
+                <span>neub.edu.bd</span>
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+              </a>
+              .
+            </div>
           </div>
 
-          {/* News & Campus Events */}
+          {/* Institutional Highlights & Profiles */}
           <div className="lg:col-span-7">
             <div className="flex items-end justify-between gap-4 pb-4 border-b border-slate-200">
               <div>
-                <p className="text-xs font-semibold text-[#856108]">Campus Dispatch</p>
+                <p className="text-xs font-semibold text-[#856108]">University Profiles</p>
                 <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#0B1F3A] mt-1">
-                  News & Events
+                  Institutional Spotlights
                 </h2>
               </div>
               <button
@@ -447,12 +476,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 onClick={() => onNavigate({ page: 'news' })}
                 className="text-xs font-semibold text-[#0B1F3A] hover:text-[#856108] whitespace-nowrap shrink-0"
               >
-                All News & Events →
+                All Profiles & Dispatch →
               </button>
             </div>
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {NEWS_ITEMS.slice(0, 4).map((article) => (
+              {verifiedNews.map((article) => (
                 <button
                   key={article.id}
                   type="button"
@@ -609,42 +638,42 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* 7. Student & Alumni Perspectives (Editable Showcase) */}
+      {/* 7. Academic Environment & Editable Alumni Spotlight Slot */}
       <section className="py-16 lg:py-20 bg-white border-b border-slate-200/80">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6">
           <div className="max-w-2xl mb-10">
             <p className="text-xs font-semibold text-[#856108]">
-              Community Voices · Editable Showcase Template
+              Student Experience · Verified Institutional Summary
             </p>
             <h2 className="font-serif text-3xl font-semibold text-[#0B1F3A] mt-1.5">
-              Perspectives from Our Academic Cohorts
+              Learning Environment Across Academic Cohorts
             </h2>
             <p className="text-xs text-slate-500 mt-2">
-              Note: Sample student and alumni spotlight blocks below are intentionally attributed by
-              academic cohort rather than invented names—ready to be populated with verified alumni
-              testimonials.
+              This section summarizes verified academic facilities and club structures across NEUB
+              schools. Verified, named alumni testimonials may be inserted here once approved by the
+              university communications office.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                cohort: 'B.Sc. (Engg.) in CSE Cohort',
-                affiliation: 'School of Engineering and Technology',
-                quote:
-                  'Hands-on computing labs, hardware prototyping projects, and organizing NEUB ICT Fest activities helped our cohort transition confidently from classroom theory to technical teamwork.',
+                cohort: 'Engineering & Computing Cohort',
+                affiliation: 'Department of CSE (Est. 2012)',
+                summary:
+                  'Access Core i5/i7 computing laboratories, Arduino and Raspberry Pi hardware prototyping kits, campus Wi-Fi, and coding activities organized through the NEUB CSE Society and NEUB ICT Fest.',
               },
               {
-                cohort: 'BBA & MBA Graduate Track',
-                affiliation: 'School of Business',
-                quote:
-                  'Case discussions alongside NEUB Business Club seminars provided structured preparation in financial analysis, organizational management, and professional communication.',
+                cohort: 'Business & Legal Studies Cohorts',
+                affiliation: 'Schools of Business & Law and Justice',
+                summary:
+                  'Combine BBA/MBA management coursework and LL.B. (Hons.) / LL.M. legal training with moot court practice, the NEUB Business Club, and the NEUB Law Students Forum.',
               },
               {
-                cohort: 'LL.B. (Hons.) & English Honours',
-                affiliation: 'Law & Humanities Cohorts',
-                quote:
-                  'Moot court exercises, debating society tournaments, and central library study halls create an environment where critical argument and ethical scholarship thrive together.',
+                cohort: 'Humanities, Policy & Public Health',
+                affiliation: 'Humanities, Development Studies & MPH',
+                summary:
+                  'Engage in literary criticism, development policy, and public health inquiry supported by the Central Library, NEUB English Council, Debating Society, and Social Services Club.',
               },
             ].map((item) => (
               <div
@@ -652,10 +681,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 className="bg-[#F8F9FB] border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
               >
                 <div>
-                  <Quote className="w-6 h-6 text-[#C59B27] mb-3" aria-hidden="true" />
-                  <p className="text-sm text-slate-700 leading-relaxed italic">
-                    “{item.quote}”
-                  </p>
+                  <Quote className="w-5 h-5 text-[#C59B27] mb-3" aria-hidden="true" />
+                  <p className="text-sm text-slate-700 leading-relaxed">{item.summary}</p>
                 </div>
                 <div className="mt-5 pt-4 border-t border-slate-200">
                   <div className="text-sm font-semibold text-[#0B1F3A]">{item.cohort}</div>
